@@ -428,12 +428,36 @@ button{font:inherit;cursor:pointer;color:inherit}
     if (mBtn) mBtn.addEventListener("click", () => { if (playing) { au.pause(); setM(false); } else play(); });
     if (au) { au.addEventListener("error", () => { mBtn.hidden = true; }); document.addEventListener("visibilitychange", () => { if (document.hidden) au.pause(); else if (playing) au.play().catch(() => {}); }); }
 
+
+    /* pháo cánh hoa khi mở thiệp: hai "ống pháo" ở hai góc dưới bắn cánh hoa lên rồi rơi lả tả */
+    const petalBurst = () => {
+      if (reduce) return;
+      const cv = document.createElement("canvas");
+      cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:120";
+      document.body.appendChild(cv);
+      const x = cv.getContext("2d"), dp = Math.min(devicePixelRatio || 1, 2), W = innerWidth, Hh = innerHeight;
+      cv.width = W * dp; cv.height = Hh * dp; x.setTransform(dp, 0, 0, dp, 0, 0);
+      const cols = (getComputedStyle(document.body).getPropertyValue("--petals") + "," + getComputedStyle(document.body).getPropertyValue("--confetti")).split(/,(?![^(]*\))/).map(c => c.trim()).filter(Boolean);
+      const P = [];
+      const shoot = (ox, oy, dir, n) => { for (let i = 0; i < n; i++) { const a = (-90 + dir * (12 + Math.random() * 34)) * Math.PI / 180, v = Hh * (0.018 + Math.random() * 0.014); P.push({ x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 6 + Math.random() * 7, a: Math.random() * 6.28, va: (Math.random() - .5) * .3, w: Math.random() * 6.28, ws: .05 + Math.random() * .08, c: cols[Math.random() * cols.length | 0], heart: Math.random() < .18 }); } };
+      shoot(-10, Hh + 10, 1, 70); shoot(W + 10, Hh + 10, -1, 70);
+      setTimeout(() => { for (let i = 0; i < 40; i++) P.push({ x: Math.random() * W, y: -20 - Math.random() * 200, vx: 0, vy: 1 + Math.random(), r: 6 + Math.random() * 6, a: Math.random() * 6.28, va: (Math.random() - .5) * .2, w: Math.random() * 6.28, ws: .04 + Math.random() * .05, c: cols[Math.random() * cols.length | 0], heart: Math.random() < .15 }); }, 450);
+      const t0 = performance.now();
+      const petal = p => { x.beginPath(); if (p.heart) { const s = p.r / 10; x.moveTo(0, 3 * s); x.bezierCurveTo(-10 * s, -4 * s, -4 * s, -11 * s, 0, -5 * s); x.bezierCurveTo(4 * s, -11 * s, 10 * s, -4 * s, 0, 3 * s); } else { x.moveTo(0, -p.r); x.quadraticCurveTo(p.r * .9, -p.r * .2, 0, p.r); x.quadraticCurveTo(-p.r * .9, -p.r * .2, 0, -p.r); } x.fill(); };
+      (function f(t) {
+        x.clearRect(0, 0, W, Hh);
+        const el = t - t0, fade = el > 4200 ? Math.max(0, 1 - (el - 4200) / 800) : 1;
+        P.forEach(p => { p.vy += .12; p.vx *= .985; p.vy = Math.min(p.vy, 2.6); p.w += p.ws; p.x += p.vx + Math.sin(p.w) * .9; p.y += p.vy; p.a += p.va; x.save(); x.globalAlpha = fade; x.translate(p.x, p.y); x.rotate(p.a); x.scale(1, .6 + .4 * Math.abs(Math.sin(p.w))); x.fillStyle = p.c; petal(p); x.restore(); });
+        if (el < 5000) requestAnimationFrame(f); else cv.remove();
+      })(t0);
+    };
     const start = () => { reveal(); flow(); tlDraw(); petals(); startAuto(); };
     const cover = $("#cover");
     if (cover && o.cover) {
       document.body.classList.add("locked");
       $("#open").addEventListener("click", () => {
         if (au) { au.preload = "auto"; play(); }
+        petalBurst();
         cover.classList.add("go"); document.body.classList.remove("locked"); scrollTo(0, 0);
         if (mBtn && au) mBtn.hidden = false;
         if (window.TPL_OPEN) window.TPL_OPEN(cover);
