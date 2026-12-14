@@ -246,6 +246,12 @@ button{font:inherit;cursor:pointer;color:inherit}
 .bank b{display:block;font:700 18px var(--serif);color:var(--accent)}
 .bank .num{font-variant-numeric:tabular-nums}
 .copy{margin-top:6px;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--accent);background:none;color:var(--accent);font-size:13px}
+.lb{position:fixed;inset:0;z-index:95;background:rgba(10,6,8,.92);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.lb.show{opacity:1;pointer-events:auto}
+.lb img{max-width:94vw;max-height:86vh;object-fit:contain;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.lb button{position:absolute;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:24px}
+.lb .x{top:16px;right:16px}.lb .pv{left:10px;top:50%}.lb .nx{right:10px;top:50%}
+.slide img{cursor:zoom-in}
 .expired{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(0,0,0,.75);color:#fff;text-align:center;padding:30px;font:18px/1.6 var(--sans)}
 @keyframes pulse{50%{transform:scale(1.08)}}
 @keyframes drop{50%{transform:translateY(-8px)}}
@@ -316,6 +322,20 @@ button{font:inherit;cursor:pointer;color:inherit}
       ["pointerdown", "wheel", "touchstart"].forEach(ev => track.addEventListener(ev, () => { touched = true; }, { passive: true }));
       startAuto = () => { if (!reduce) setInterval(() => { const r = track.getBoundingClientRect(); if (!touched && r.top < innerHeight && r.bottom > 0) go(cur + 1); }, 3200); };
       setTimeout(() => go(1), 50);
+      /* xem ảnh toàn màn hình */
+      const imgs = slides.map(s => s.querySelector("img")).filter(Boolean);
+      if (imgs.length) {
+        const lb = document.createElement("div"); lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", "Xem ảnh");
+        lb.innerHTML = `<img alt=""><button class="x" type="button" aria-label="Đóng">×</button><button class="pv" type="button" aria-label="Ảnh trước">‹</button><button class="nx" type="button" aria-label="Ảnh sau">›</button>`;
+        document.body.appendChild(lb);
+        let li = 0;
+        const show = i => { li = (i + imgs.length) % imgs.length; lb.querySelector("img").src = imgs[li].src; };
+        imgs.forEach((im, i) => im.addEventListener("click", () => { show(i); lb.classList.add("show"); }));
+        lb.addEventListener("click", ev => { if (ev.target.closest(".pv")) show(li - 1); else if (ev.target.closest(".nx")) show(li + 1); else lb.classList.remove("show"); });
+        addEventListener("keydown", ev => { if (!lb.classList.contains("show")) return; if (ev.key === "Escape") lb.classList.remove("show"); if (ev.key === "ArrowRight") show(li + 1); if (ev.key === "ArrowLeft") show(li - 1); });
+        let sx = 0; lb.addEventListener("touchstart", ev => { sx = ev.touches[0].clientX; }, { passive: true });
+        lb.addEventListener("touchend", ev => { const dx = ev.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(li + (dx < 0 ? 1 : -1)); }, { passive: true });
+      }
     }
 
     /* lịch trình */
