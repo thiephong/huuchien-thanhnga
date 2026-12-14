@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thiệp cưới Hữu Chiến & Thanh Nga</title>
+<meta name="description" content="Trân trọng kính mời bạn đến dự lễ thành hôn của Hữu Chiến & Thanh Nga, Chủ nhật 27.12.2026.">
+<!-- Ảnh và lời giới thiệu hiện ra khi gửi link qua Zalo, Messenger -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Thiệp cưới Hữu Chiến & Thanh Nga">
+<meta property="og:description" content="Trân trọng kính mời bạn đến chung vui cùng gia đình chúng tôi · 27.12.2026">
+<meta property="og:image" content="https://thiephong.github.io/huuchien-thanhnga/img/og.jpg">
+<meta property="og:url" content="https://thiephong.github.io/huuchien-thanhnga/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21S1 14.2 1 7.2A5.6 5.6 0 0 1 12 4.6 5.6 5.6 0 0 1 23 7.2C23 14.2 12 21 12 21z' fill='%23b4637a'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="img/01.webp">
+<style>
+html,body{margin:0;height:100%;background:#f3ece9}
+iframe{display:block;width:100%;height:100%;border:0}
+.msg{position:fixed;inset:0;display:grid;place-items:center;color:#8d8184;font:16px/1.6 system-ui,sans-serif;text-align:center;padding:30px}
+.spin{width:36px;height:36px;border-radius:50%;border:3px solid #ecdcd8;border-top-color:#b4637a;animation:s 1s linear infinite;margin:0 auto 14px}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="msg" id="msg"><div><div class="spin"></div>Đang mở thiệp…</div></div>
+<script src="assets/util.js"></script>
+<script src="assets/engine.js"></script>
+<script src="templates/ngoc-trai.js"></script>
+<script>
+{
+  /* ===== THÔNG TIN THIỆP: sửa ở đây nếu cần ===== */
+  const API = "https://script.google.com/macros/s/AKfycbzB9DqbTL8VpdQqS_vat9q5LNg6iO3TUBrOoj80TdklXJOtpLCL0--hhro9b_NxrK-kFw/exec";
+  const ID = "huuchien-thanhnga";
+  const ADDR_TRAI = "Thôn Tân An, xã Cẩm Giang, Hải Phòng";
+  const ADDR_GAI = "Thôn Cẩm Sơn, xã Cẩm Giang, Hải Phòng";
+  const DATA = {
+    title: "Save the date",
+    groom: { full: "Thái Hữu Chiến", short: "Hữu Chiến", role: "Út nam", father: "Ông Thái Ngọc Văn", mother: "Bà Nguyễn Thị Tuyết", addr: ADDR_TRAI },
+    bride: { full: "Nguyễn Thị Nga", short: "Thanh Nga", role: "Trưởng nữ", father: "Ông Nguyễn Văn Hoan", mother: "Bà Phạm Thị Lệ Mỹ", addr: ADDR_GAI },
+    brideFirst: false,
+    intro: "Trân trọng báo tin lễ thành hôn của con chúng tôi",
+    ceremony: { date: "2026-12-28", time: "11:30", place: "tư gia nhà trai" },
+    party: { label: "Tiệc nhà trai", date: "2026-12-27", welcome: "16:00", time: "16:00", venue: "Tư gia nhà trai", address: ADDR_TRAI, map: "" },
+    party2: { label: "Tiệc nhà gái", time: "16:00", venue: "Tư gia nhà gái", address: ADDR_GAI, map: "" },
+    photos: { cover: "img/01.webp", album: ["img/02.webp", "img/03.webp", "img/04.webp", "img/05.webp", "img/06.webp", "img/07.webp", "img/08.webp", "img/09.webp", "img/10.webp", "img/11.webp", "img/12.webp"] },
+    music: "",
+    timeline: [],
+    dress: [], dressNote: "",
+    banks: [
+      { who: "Chú rể", name: "Thái Hữu Chiến", bank: "Agribank", num: "2306419991999", qr: "img/qr-chien.png" },
+      { who: "Cô dâu", name: "Nguyễn Thị Nga", bank: "VietinBank", num: "102884720916", qr: "img/qr-nga.png" }
+    ],
+    show: { album: true, timeline: false, dress: false, wishes: true, gift: true, rsvp: true },
+    thanks: "Sự hiện diện của quý khách là niềm vinh hạnh của gia đình chúng tôi!",
+    sampleWishes: []
+  };
+
+  /* ===== phần dưới không cần sửa ===== */
+  const guest = (new URLSearchParams(location.search).get("k") || "").slice(0, 60);
+  const msg = document.getElementById("msg");
+  const post = async body => { const r = await fetch(API, { method: "POST", body: JSON.stringify(Object.assign({ id: ID }, body)) }); const j = await r.json(); if (!j.ok) throw new Error(j.error); return j.data; };
+  let frame = null;
+
+  const mount = wishes => {
+    frame = document.createElement("iframe");
+    frame.title = document.title;
+    frame.setAttribute("allow", "autoplay; clipboard-write");
+    frame.srcdoc = TX.doc("ngoc-trai", DATA, { mode: "live", cover: true, guest, wishes });
+    document.body.appendChild(frame);
+    msg.remove();
+  };
+
+  addEventListener("message", async ev => {
+    if (!frame || ev.source !== frame.contentWindow) return;
+    const m = ev.data || {};
+    if (!m.tx) return;
+    try {
+      if (m.type === "rsvp") await post({ a: "rsvp", ...m.payload });
+      if (m.type === "wish") { const list = await post({ a: "wish", ...m.payload }); frame.contentWindow.postMessage({ tx: 1, type: "wishes", payload: list }, "*"); }
+    } catch (err) { console.warn(err); }
+  });
+
+  /* lấy lời chúc đã có; mạng chậm quá 4 giây thì mở thiệp trước, lời chúc hiện sau */
+  let done = false;
+  const go = w => { if (done) return; done = true; mount(w || []); };
+  setTimeout(() => go([]), 4000);
+  post({ a: "card" }).then(c => {
+    if (!done) go(c.wishes);
+    else if (c.wishes && c.wishes.length) frame.contentWindow.postMessage({ tx: 1, type: "wishes", payload: c.wishes }, "*");
+  }).catch(() => go([]));
+}
+</script>
+</body>
+</html>
