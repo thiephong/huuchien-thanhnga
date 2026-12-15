@@ -14,7 +14,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21S1 14.2 1 7.2A5.6 5.6 0 0 1 12 4.6 5.6 5.6 0 0 1 23 7.2C23 14.2 12 21 12 21z' fill='%23b4637a'/%3E%3C/svg%3E">
 <link rel="preload" as="image" href="img/01.webp">
 <style>
-html,body{margin:0;height:100%;background:#f3ece9}
+html,body{margin:0;height:100%;background:#eeeeee}
 iframe{display:block;width:100%;height:100%;border:0}
 .msg{position:fixed;inset:0;display:grid;place-items:center;color:#8d8184;font:16px/1.6 system-ui,sans-serif;text-align:center;padding:30px}
 .spin{width:36px;height:36px;border-radius:50%;border:3px solid #ecdcd8;border-top-color:#b4637a;animation:s 1s linear infinite;margin:0 auto 14px}
@@ -25,7 +25,9 @@ iframe{display:block;width:100%;height:100%;border:0}
 <div class="msg" id="msg"><div><div class="spin"></div>Đang mở thiệp…</div></div>
 <script src="assets/util.js"></script>
 <script src="assets/engine.js"></script>
-<script src="templates/ngoc-trai.js"></script>
+<script src="assets/anim.js"></script>
+<script src="assets/lib.js"></script>
+<script src="templates/green-love.js"></script>
 <script>
 {
   /* ===== THÔNG TIN THIỆP: sửa ở đây nếu cần ===== */
@@ -65,7 +67,7 @@ iframe{display:block;width:100%;height:100%;border:0}
     frame = document.createElement("iframe");
     frame.title = document.title;
     frame.setAttribute("allow", "autoplay; clipboard-write");
-    frame.srcdoc = TX.doc("ngoc-trai", DATA, { mode: "live", cover: true, guest, wishes });
+    frame.srcdoc = TX.doc("green-love", DATA, { mode: "live", cover: true, guest, wishes });
     document.body.appendChild(frame);
     msg.remove();
   };
