@@ -71,11 +71,15 @@
   };
   const MAP = `<div class="map rv" aria-hidden="true"><svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice"><rect width="300" height="200" class="m0"/><path d="M0 150C60 130 90 170 160 150S260 110 300 120V200H0z" class="m1"/><path d="M210 0C200 40 230 70 300 80V0z" class="m2"/><g class="m3" stroke-width="9" fill="none" stroke-linecap="round"><path d="M-10 70H310"/><path d="M120 -10V210"/><path d="M0 190L300 30"/></g><g class="m3" stroke-width="4" fill="none"><path d="M-10 120H310"/><path d="M220 -10V210"/><path d="M40 -10V210"/></g><g class="m4"><rect x="52" y="82" width="56" height="28" rx="3"/><rect x="132" y="82" width="38" height="28" rx="3"/><rect x="232" y="128" width="52" height="40" rx="3"/><rect x="52" y="10" width="56" height="48" rx="3"/></g></svg><svg class="pin" viewBox="0 0 24 32"><path d="M12 31S2 19 2 11a10 10 0 0 1 20 0c0 8-10 20-10 20z" fill="currentColor"/></svg></div>`;
   const mapHref = p => /^https:\/\//.test(p.map || "") ? p.map : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([p.venue, p.address].filter(Boolean).join(", "));
-  sec.venue = d => {
+  /* bản đồ thật: có toạ độ thì nhúng Google Maps theo toạ độ; thiệp thật (live) không có toạ độ thì tìm theo địa chỉ;
+     bản xem thử không có toạ độ thì dùng hình minh hoạ */
+  const embedSrc = (p, o) => p.lat && p.lng ? `https://maps.google.com/maps?q=${+p.lat},${+p.lng}&z=16&hl=vi&output=embed`
+    : (o.mode === "live" && p.embed !== false ? "https://maps.google.com/maps?q=" + encodeURIComponent([p.venue, p.address].filter(Boolean).join(", ")) + "&z=15&hl=vi&output=embed" : "");
+  sec.venue = (d, o) => {
     const places = [d.party, d.party2].filter(p => p && p.venue);
-    const two = places.length > 1;
-    return `<section class="sec s-venue"><h2 class="rv">${two ? "Địa điểm tổ chức" : "Tiệc cưới tổ chức tại"}</h2>${MAP}
-    ${places.map(p => `<div class="place rv">${two ? `<p class="plabel">${e(p.label || "")}${p.time ? " · " + e(p.time) : ""}</p>` : ""}<p class="venue">${e(p.venue)}</p><p class="addr">${e(p.address)}</p><div class="btns"><a class="btn solid" href="${e(mapHref(p))}" target="_blank" rel="noopener">Chỉ đường</a></div></div>`).join("")}</section>`;
+    const two = places.length > 1, solo = p => p !== d.party && p.sameMap, srcs = places.map(p => solo(p) ? "" : embedSrc(p, o)), anyMap = srcs.some(Boolean);
+    return `<section class="sec s-venue"><h2 class="rv">${two ? "Địa điểm tổ chức" : "Tiệc cưới tổ chức tại"}</h2>${anyMap ? "" : MAP}
+    ${places.map((p, i) => `<div class="place rv">${two ? `<p class="plabel">${e(p.label || "")}${p.time ? " · " + e(p.time) : ""}</p>` : ""}<p class="venue">${e(p.venue)}</p><p class="addr">${e(p.address)}</p>${srcs[i] ? `<div class="gmap"><iframe src="${e(srcs[i])}" title="Bản đồ ${e(p.venue)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>` : ""}${solo(p) ? "" : `<div class="btns"><a class="btn solid" href="${e(mapHref(p))}" target="_blank" rel="noopener">Chỉ đường</a></div>`}</div>`).join("")}</section>`;
   };
   sec.dress = d => `<section class="sec s-dress"><h2 class="rv">Dress code</h2><div class="sw rv">${d.dress.map(c => `<span style="background:${/^#[0-9a-f]{3,8}$/i.test(c) ? c : "#ccc"}"></span>`).join("")}</div><p class="t rv">${e(d.dressNote)}</p></section>`;
   sec.timeline = d => `<section class="sec s-tl"><h2 class="rv">Lịch trình ngày cưới</h2><div class="tl" id="tl"><span class="fill" id="tlFill"></span><ul>${d.timeline.filter(r => r[0] || r[1]).map(([t, x]) => `<li class="rv"><b>${e(t)}</b><i class="dot"></i><span>${e(x)}</span></li>`).join("")}</ul></div></section>`;
@@ -177,6 +181,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 .map .m0{fill:var(--map0,#efe6d8)}.map .m1{fill:#d9e2d4}.map .m2{fill:#cfdde3}.map .m3{stroke:#fff}.map .m4{fill:rgba(0,0,0,.07)}
 .map svg.pin{position:absolute;left:58%;top:42%;width:34px;height:44px;margin:-44px 0 0 -17px;color:var(--accent);animation:drop 1.8s ease-in-out infinite}
 .place+.place{margin-top:30px;padding-top:26px;border-top:1px solid var(--line2)}
+.gmap{margin:16px auto 0;max-width:380px;aspect-ratio:1.35;border-radius:14px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 18px 30px -22px rgba(0,0,0,.35);background:var(--bg2)}
+.gmap iframe{width:100%;height:100%;border:0;display:block}
 .plabel{margin-top:18px;font:600 12px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
 .venue{margin-top:16px;font:700 26px/1.2 var(--serif);color:var(--accent)}
 .addr{color:var(--soft);font-size:15px;max-width:32ch;margin:6px auto 0}
@@ -486,7 +492,7 @@ button{font:inherit;cursor:pointer;color:inherit}
       sec.info(d, o),
       d.show.album ? sec.album(d, o) : "",
       sec.party(d, o),
-      sec.venue(d),
+      sec.venue(d, o),
       d.show.dress ? sec.dress(d) : "",
       d.show.timeline ? sec.timeline(d) : "",
       d.show.wishes ? sec.wishes(d) : "",
